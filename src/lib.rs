@@ -22,6 +22,9 @@
 #![no_std]
 #![deny(missing_docs)]
 
+#[cfg(test)]
+extern crate alloc;
+
 mod error;
 mod file;
 mod fs;
@@ -33,3 +36,6 @@ pub use file::EkvFile;
 pub use fs::EkvFs;
 pub use key::{KEY_BUF_CAP, KEY_SUFFIX_OVERHEAD, max_key_len, path_fits};
 pub use meta::FileMeta;
+
+#[cfg(test)]
+mod tests;
