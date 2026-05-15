@@ -11,7 +11,7 @@ All notable changes to this project will be documented in this file.
 - Rustdoc on the public API; expanded README
 - CI workflow (fmt, clippy, test)
 - MIT/Apache-2.0 license files
-- MSRV: Rust 1.85, edition 2024
+- MSRV: Rust 1.87, edition 2024
 
 ### Changed
 

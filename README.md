@@ -59,7 +59,7 @@ Operations return [`ekv_fs::Error`](https://docs.rs/ekv-fs/latest/ekv_fs/enum.Er
 
 ## MSRV
 
-Rust **1.85** or newer (edition **2024**; see `rust-version` in `Cargo.toml`).
+Rust **1.87** or newer (edition **2024**; required by `heapless` 0.9; see `rust-version` in `Cargo.toml`).
 
 ## License
 

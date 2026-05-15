@@ -12,7 +12,7 @@ jobs:
   check:
     strategy:
       matrix:
-        rust: [1.85.0, stable]
+        rust: [1.87.0, stable]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

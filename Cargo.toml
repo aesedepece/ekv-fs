@@ -2,7 +2,7 @@
 name = "ekv-fs"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.87"
 authors = ["Adán SdPC <adan.sdpc@gmail.com>"]
 description = "A chunked, #![no_std] Virtual File System built on top of the Embassy ekv key-value store."
 repository = "https://github.com/aesedepece/ekv-fs"
