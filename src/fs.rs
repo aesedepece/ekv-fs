@@ -136,6 +136,19 @@ impl<'a, F: Flash, M: RawMutex, const MAX_PATH_LEN: usize, const CHUNK_SIZE: usi
         Ok(WriteBatch::new(self.db, safe_path))
     }
 
+    /// Writes one sorted batch of staged chunks in a single commit.
+    pub async fn write_chunk_batch(
+        &self,
+        path: &str,
+        chunks: &[(usize, &[u8])],
+    ) -> Result<(), Error> {
+        let mut batch = self.write_batch(path)?;
+        for (index, data) in chunks {
+            batch.write_chunk(*index, data).await?;
+        }
+        batch.flush().await
+    }
+
     /// Writes `m:{path}` after staged chunks are flushed.
     pub async fn commit_meta(&self, path: &str, size: usize, chunks: usize) -> Result<(), Error> {
         key::check_path(path, MAX_PATH_LEN)?;
