@@ -21,7 +21,7 @@ Flash on microcontrollers needs wear leveling. `ekv` provides a safe KV store, b
 
 ```toml
 [dependencies]
-ekv-fs = "0.2"
+ekv-fs = "0.3"
 ekv = { version = "1", default-features = false }
 embassy-sync = { version = "0.6", default-features = false }
 ```
@@ -58,7 +58,7 @@ Paths are opaque strings (e.g. `/photos/cat.jpg`); there is no directory tree.
 
 ## Errors
 
-Operations return [`ekv_fs::Error`](https://docs.rs/ekv-fs/latest/ekv_fs/enum.Error.html): `NotFound`, `PathTooLong`, `KeyTooLong`, `Database`, `Serialize`.
+Operations return [`ekv_fs::Error`](https://docs.rs/ekv-fs/latest/ekv_fs/enum.Error.html): `NotFound`, `PathTooLong`, `KeyTooLong`, `Database`, `Serialize`, `ChunkTooLong`, `OutOfRange`.
 
 ## MSRV
 

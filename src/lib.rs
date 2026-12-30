@@ -1,8 +1,8 @@
 //! Chunked, `#![no_std]` virtual file system on [Embassy `ekv`](https://github.com/embassy-rs/ekv).
 //!
 //! Large files are split into fixed-size chunks in the key-value store so you can
-//! stream reads with bounded RAM. Paths are opaque strings (e.g. `/photos/cat.jpg`);
-//! there is no directory listing API.
+//! stream reads with bounded RAM. Paths are opaque strings (e.g. `/photos/cat.jpg`).
+//! [`EkvFs::list_committed`] returns committed files; there is no directory tree.
 //!
 //! # Example
 //!
