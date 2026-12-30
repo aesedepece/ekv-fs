@@ -5,7 +5,7 @@ use ekv::{Config, Database};
 use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 use futures::executor::block_on;
 
-use crate::{EkvFs, Error};
+use crate::{EkvFs, Error, ListedFile};
 
 struct MemFlash {
     data: alloc::vec::Vec<u8>,
@@ -201,5 +201,74 @@ fn not_found() {
         assert_eq!(fs.stat(path).await, Err(Error::NotFound));
         assert!(matches!(fs.open(path).await, Err(Error::NotFound)));
         assert_eq!(fs.delete_file(path).await, Err(Error::NotFound));
+    });
+}
+
+#[test]
+fn chunked_write_seek_and_staged_read() {
+    run(|| async {
+        let mut flash = MemFlash::new(128 * 1024);
+        let db = Database::<_, NoopRawMutex>::new(&mut flash, Config::default());
+        db.format().await.unwrap();
+        let fs = EkvFs::<_, NoopRawMutex, 64, 16>::new(&db);
+        let path = "/apps/chunked.bin";
+        let payload = [0x11u8; 40];
+
+        fs.prepare_write(path).await.unwrap();
+        let mut batch = fs.write_batch(path).unwrap();
+        for (index, chunk) in payload.chunks(16).enumerate() {
+            batch.write_chunk(index, chunk).await.unwrap();
+        }
+        batch.flush().await.unwrap();
+        let mut staged = [0u8; 16];
+        let n = fs.read_staged_chunk(path, 0, &mut staged).await.unwrap();
+        assert_eq!(&staged[..n], &payload[..16]);
+        assert_eq!(fs.stat(path).await, Err(Error::NotFound));
+        batch.commit(payload.len(), 3).await.unwrap();
+
+        let mut file = fs.open(path).await.unwrap();
+        file.seek(16).unwrap();
+        let mut buf = [0u8; 8];
+        let n = file.read(&mut buf).await.unwrap();
+        assert_eq!(&buf[..n], &payload[16..24]);
+        assert_eq!(file.seek(41), Err(Error::OutOfRange));
+    });
+}
+
+#[test]
+fn orphan_delete_listing_append_and_byte_sum() {
+    run(|| async {
+        let mut flash = MemFlash::new(128 * 1024);
+        let db = Database::<_, NoopRawMutex>::new(&mut flash, Config::default());
+        db.format().await.unwrap();
+        let fs = EkvFs::<_, NoopRawMutex, 64, 16>::new(&db);
+
+        fs.prepare_write("/orphan.bin").await.unwrap();
+        let mut batch = fs.write_batch("/orphan.bin").unwrap();
+        batch.write_chunk(0, &[0x22; 16]).await.unwrap();
+        batch.flush().await.unwrap();
+        drop(batch);
+        assert_eq!(fs.stat("/orphan.bin").await, Err(Error::NotFound));
+        fs.delete_file("/orphan.bin").await.unwrap();
+        let mut staged = [0u8; 16];
+        assert_eq!(
+            fs.read_staged_chunk("/orphan.bin", 0, &mut staged).await,
+            Err(Error::NotFound)
+        );
+
+        fs.write_file("/a.txt", b"abcd").await.unwrap();
+        fs.append("/a.txt", b"ef").await.unwrap();
+        fs.write_file("/b.txt", b"xyz").await.unwrap();
+        assert_eq!(fs.stat("/a.txt").await.unwrap().size, 6);
+
+        let mut listed = heapless::Vec::<ListedFile<64>, 8>::new();
+        fs.list_committed(&mut listed).await.unwrap();
+        assert_eq!(listed.len(), 2);
+        assert_eq!(fs.sum_committed_file_bytes().await.unwrap(), 9);
+
+        let mut file = fs.open("/a.txt").await.unwrap();
+        let mut buf = [0u8; 8];
+        let n = file.read(&mut buf).await.unwrap();
+        assert_eq!(&buf[..n], b"abcdef");
     });
 }

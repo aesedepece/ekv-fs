@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Chunked `WriteBatch` with sorted commits of eight chunks
+- `prepare_write`, staged-chunk readback, committed-file listing, and file-byte sum
+- `EkvFile::seek` and `EkvFs::append`
+
+### Changed
+
+- `delete_file` range-deletes `c:{path}:*` so orphan chunks without meta are removed
+- `write_file` prepares the path before writing, including orphan cleanup
+
 ## [0.2.0] - 2026-05-15
 
 ### Added

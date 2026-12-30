@@ -13,6 +13,10 @@ pub enum Error {
     Database,
     /// Metadata could not be encoded or decoded.
     Serialize,
+    /// A chunk payload exceeds `CHUNK_SIZE`.
+    ChunkTooLong,
+    /// A seek offset is past the end of the file.
+    OutOfRange,
 }
 
 impl Error {

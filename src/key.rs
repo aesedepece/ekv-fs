@@ -48,3 +48,24 @@ pub(crate) fn format_chunk_key<const N: usize>(
     out.clear();
     write!(out, "c:{path}:{index}").map_err(|_| Error::KeyTooLong)
 }
+
+pub(crate) fn format_chunk_prefix<const N: usize>(
+    out: &mut String<N>,
+    path: &str,
+) -> Result<(), Error> {
+    out.clear();
+    write!(out, "c:{path}:").map_err(|_| Error::KeyTooLong)
+}
+
+pub(crate) fn prefix_end<const N: usize>(prefix: &str) -> Result<String<N>, Error> {
+    let mut end = String::<N>::new();
+    end.push_str(prefix).map_err(|_| Error::KeyTooLong)?;
+    let last = end.pop().ok_or(Error::KeyTooLong)?;
+    end.push(char::from(last as u8 + 1))
+        .map_err(|_| Error::KeyTooLong)?;
+    Ok(end)
+}
+
+pub(crate) fn path_from_meta_key(key: &str) -> Option<&str> {
+    key.strip_prefix("m:")
+}

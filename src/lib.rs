@@ -30,12 +30,14 @@ mod file;
 mod fs;
 mod key;
 mod meta;
+mod write;
 
 pub use error::Error;
 pub use file::EkvFile;
-pub use fs::EkvFs;
+pub use fs::{EkvFs, ListedFile};
 pub use key::{KEY_BUF_CAP, KEY_SUFFIX_OVERHEAD, max_key_len, path_fits};
 pub use meta::FileMeta;
+pub use write::{CHUNK_BATCH, WriteBatch};
 
 #[cfg(test)]
 mod tests;

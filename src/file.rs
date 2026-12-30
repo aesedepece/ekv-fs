@@ -47,6 +47,33 @@ impl<'a, F: Flash, M: RawMutex, const MAX_PATH_LEN: usize, const CHUNK_SIZE: usi
         self.meta.size
     }
 
+    /// Current read offset in bytes.
+    pub const fn offset(&self) -> usize {
+        if self.current_chunk >= self.meta.chunks {
+            self.meta.size
+        } else {
+            (self.current_chunk * CHUNK_SIZE) + self.chunk_offset
+        }
+    }
+
+    /// Moves the read offset to `offset` bytes from the start of the file.
+    ///
+    /// `offset` may equal the file size. A larger offset returns [`Error::OutOfRange`].
+    pub fn seek(&mut self, offset: usize) -> Result<usize, Error> {
+        if offset > self.meta.size {
+            return Err(Error::OutOfRange);
+        }
+        if offset == self.meta.size {
+            self.current_chunk = self.meta.chunks;
+            self.chunk_offset = 0;
+        } else {
+            self.current_chunk = offset / CHUNK_SIZE;
+            self.chunk_offset = offset % CHUNK_SIZE;
+        }
+        self.cache_valid = false;
+        Ok(offset)
+    }
+
     /// Reads up to `buf.len()` bytes, advancing an internal offset.
     ///
     /// Returns `0` at end-of-file.

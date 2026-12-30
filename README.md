@@ -43,13 +43,16 @@ fs.delete_file("/notes.txt").await?;
 
 Pick `MAX_PATH_LEN` and `CHUNK_SIZE` to match your MCU RAM budget. `MAX_PATH_LEN` must be at most `KEY_BUF_CAP - KEY_SUFFIX_OVERHEAD` (104 bytes with the default `KEY_BUF_CAP` of 128).
 
-## API scope (v0.2)
+## API scope (v0.3)
 
 | Supported | Not yet |
 |-----------|---------|
-| Whole-file write / replace | Append, partial write |
-| Stat, open, sequential read | Seek |
-| Delete | Directory listing, rename |
+| Whole-file write / replace | Rename |
+| Chunked write with batched commits | |
+| Stat, open, sequential read, seek | |
+| Append | |
+| Delete, including orphan chunks | |
+| Committed-file listing | Directory tree helpers |
 
 Paths are opaque strings (e.g. `/photos/cat.jpg`); there is no directory tree.
 
